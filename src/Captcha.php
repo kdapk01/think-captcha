@@ -19,7 +19,7 @@ use think\Session;
 
 class Captcha
 {
-    private $im    = null; // 验证码图片实例
+    private $im = null; // 验证码图片实例
     private $color = null; // 验证码字体颜色
 
     /**
@@ -79,7 +79,7 @@ class Captcha
      */
     public function __construct(Config $config, Session $session)
     {
-        $this->config  = $config;
+        $this->config = $config;
         $this->session = $session;
     }
 
@@ -89,11 +89,7 @@ class Captcha
      */
     protected function configure(?string $config = null): void
     {
-        if (is_null($config)) {
-            $config = $this->config->get('captcha', []);
-        } else {
-            $config = $this->config->get('captcha.' . $config, []);
-        }
+        $config = ($config === null) ? $this->config->get('captcha', []) : $this->config->get("captcha.$config", []);
 
         foreach ($config as $key => $val) {
             if (property_exists($this, $key)) {
@@ -112,20 +108,16 @@ class Captcha
         $bag = '';
 
         if ($this->math) {
-            $this->useZh  = false;
+            $this->useZh = false;
             $this->length = 5;
 
-            $x   = random_int(10, 30);
-            $y   = random_int(1, 9);
+            $x = random_int(10, 30);
+            $y = random_int(1, 9);
             $bag = "{$x} + {$y} = ";
             $key = $x + $y;
             $key .= '';
         } else {
-            if ($this->useZh) {
-                $characters = preg_split('/(?<!^)(?!$)/u', $this->zhSet);
-            } else {
-                $characters = str_split($this->codeSet);
-            }
+            $characters = ($this->useZh) ? preg_split('/(?<!^)(?!$)/u', $this->zhSet) : str_split($this->codeSet);
 
             for ($i = 0; $i < $this->length; $i++) {
                 $bag .= $characters[random_int(0, count($characters) - 1)];
@@ -142,7 +134,7 @@ class Captcha
 
         return [
             'value' => $bag,
-            'key'   => $hash,
+            'key' => $hash,
         ];
     }
 
@@ -158,9 +150,9 @@ class Captcha
             return false;
         }
 
-        $key  = $this->session->get('captcha.key');
+        $key = $this->session->get('captcha.key');
         $code = mb_strtolower($code, 'UTF-8');
-        $res  = password_verify($code, $key);
+        $res = password_verify($code, $key);
 
         if ($res) {
             $this->session->delete('captcha');
@@ -181,11 +173,8 @@ class Captcha
 
         $generator = $this->generate();
 
-        $this->imageW || $this->imageW = $this->length * $this->fontSize * 1.5 + $this->length * $this->fontSize / 2;
-        $this->imageH || $this->imageH = $this->fontSize * 2.5;
-
-        $this->imageW = (int) $this->imageW;
-        $this->imageH = (int) $this->imageH;
+        $this->imageW ??= (int) $this->length * $this->fontSize * 1.5 + $this->length * $this->fontSize / 2;
+        $this->imageH ??= (int) $this->fontSize * 2.5;
 
         // 建立一幅 $this->imageW x $this->imageH 的图像
         $this->im = imagecreate($this->imageW, $this->imageH);
@@ -200,7 +189,7 @@ class Captcha
         $ttfPath = __DIR__ . '/../assets/' . ($this->useZh ? 'zhttfs' : 'ttfs') . '/';
 
         if (empty($this->fontttf)) {
-            $dir  = dir($ttfPath);
+            $dir = dir($ttfPath);
             $ttfs = [];
             while (false !== ($file = $dir->read())) {
                 if (substr($file, -4) === '.ttf' || substr($file, -4) === '.otf') {
@@ -211,7 +200,7 @@ class Captcha
             $this->fontttf = $ttfs[array_rand($ttfs)];
         }
 
-        $fontttf = $ttfPath . $this->fontttf;
+        $fontttf = "{$ttfPath}{$this->fontttf}";
 
         // 添加干扰项
         foreach ($this->interfere as $type => $method) {
@@ -226,8 +215,8 @@ class Captcha
         $text = $this->useZh ? preg_split('/(?<!^)(?!$)/u', $generator['value']) : str_split($generator['value']); // 验证码
 
         foreach ($text as $index => $char) {
-            $x     = $this->fontSize * ($index + 1) * ($this->math ? 1 : 1.5);
-            $y     = $this->fontSize + mt_rand(10, 20);
+            $x = $this->fontSize * ($index + 1) * ($this->math ? 1 : 1.5);
+            $y = $this->fontSize + mt_rand(10, 20);
             $angle = $this->math ? 0 : mt_rand(-40, 40);
 
             imagettftext($this->im, (int) $this->fontSize, $angle, (int) $x, (int) $y, $this->color, $fontttf, $char);
@@ -237,19 +226,16 @@ class Captcha
         // 输出图像
         imagepng($this->im);
         $content = ob_get_clean();
-        if (PHP_VERSION_ID < 80000) {
-            imagedestroy($this->im);
-        }
 
         // API调用模式
         if ($this->api) {
             return [
                 'code' => implode('', $text),
-                'img'  => 'data:image/png;base64,' . base64_encode($content),
+                'img' => 'data:image/png;base64,' . base64_encode($content),
             ];
         }
         // 输出验证码图片
-        return response($content, 200, ['Content-Length' => strlen($content)])->contentType('image/png');
+        return response($content, 200, ['Content-Length' => \strlen($content)])->contentType('image/png');
     }
 
     /**
@@ -281,7 +267,7 @@ class Captcha
         for ($px = $px1; $px <= $px2; $px = $px + 1) {
             if (0 != $w) {
                 $py = $A * sin($w * $px + $f) + $b + $this->imageH / 2; // y = Asin(ωx+φ) + b
-                $i  = (int) ($this->fontSize / 5);
+                $i = (int) ($this->fontSize / 5);
                 while ($i > 0) {
                     imagesetpixel($this->im, (int) ($px + $i), (int) ($py + $i), $this->color); // 这里(while)循环画像素点比imagettftext和imagestring用字体大小一次画出（不用这while循环）性能要好很多
                     $i--;
@@ -290,18 +276,18 @@ class Captcha
         }
 
         // 曲线后部分
-        $A   = mt_rand(1, (int) ($this->imageH / 2)); // 振幅
-        $f   = mt_rand((int) (-$this->imageH / 4), (int) ($this->imageH / 4)); // X轴方向偏移量
-        $T   = mt_rand($this->imageH, $this->imageW * 2); // 周期
-        $w   = (2 * M_PI) / $T;
-        $b   = $py - $A * sin($w * $px + $f) - $this->imageH / 2;
+        $A = mt_rand(1, (int) ($this->imageH / 2)); // 振幅
+        $f = mt_rand((int) (-$this->imageH / 4), (int) ($this->imageH / 4)); // X轴方向偏移量
+        $T = mt_rand($this->imageH, $this->imageW * 2); // 周期
+        $w = (2 * M_PI) / $T;
+        $b = $py - $A * sin($w * $px + $f) - $this->imageH / 2;
         $px1 = $px2;
         $px2 = $this->imageW;
 
         for ($px = $px1; $px <= $px2; $px = $px + 1) {
             if (0 != $w) {
                 $py = $A * sin($w * $px + $f) + $b + $this->imageH / 2; // y = Asin(ωx+φ) + b
-                $i  = (int) ($this->fontSize / 5);
+                $i = (int) ($this->fontSize / 5);
                 while ($i > 0) {
                     imagesetpixel($this->im, (int) ($px + $i), (int) ($py + $i), $this->color);
                     $i--;
@@ -334,7 +320,7 @@ class Captcha
     protected function background(): void
     {
         $path = __DIR__ . '/../assets/bgs/';
-        $dir  = dir($path);
+        $dir = dir($path);
 
         $bgs = [];
         while (false !== ($file = $dir->read())) {
@@ -346,10 +332,9 @@ class Captcha
 
         $gb = $bgs[array_rand($bgs)];
 
-        [$width, $height] = @getimagesize($gb);
+        [$width, $height] = getimagesize($gb);
         // Resample
-        $bgImage = @imagecreatefromjpeg($gb);
-        @imagecopyresampled($this->im, $bgImage, 0, 0, 0, 0, $this->imageW, $this->imageH, $width, $height);
-        @imagedestroy($bgImage);
+        $bgImage = imagecreatefromjpeg($gb);
+        imagecopyresampled($this->im, $bgImage, 0, 0, 0, 0, $this->imageW, $this->imageH, $width, $height);
     }
 }

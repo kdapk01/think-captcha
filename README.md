@@ -4,7 +4,7 @@ thinkphp 验证码类库
 
 ## 安装
 
-> composer require topthink/think-captcha
+> composer require kdapk01/think-captcha
 
 ## 使用
 
@@ -12,7 +12,7 @@ thinkphp 验证码类库
 
 在控制器的操作方法中使用
 
-```
+```php
 public function captcha($id = '')
 {
 	return captcha($id);
@@ -25,19 +25,19 @@ public function captcha($id = '')
 
 首先要在你应用的路由定义文件中，注册一个验证码路由规则。
 
-```
+```php
 \think\facade\Route::get('captcha/[:id]', "\\think\\captcha\\CaptchaController@index");
 ```
 
 然后就可以在模板文件中使用
 
-```
+```html
 <div>{:captcha_img()}</div>
 ```
 
 或者
 
-```
+```html
 <div><img src="{:captcha_src()}" alt="captcha" /></div>
 ```
 
@@ -47,7 +47,7 @@ public function captcha($id = '')
 
 使用 TP 的内置验证功能即可
 
-```
+```php
 $this->validate($data,[
     'captcha|验证码'=>'require|captcha'
 ]);
@@ -55,7 +55,7 @@ $this->validate($data,[
 
 或者手动验证
 
-```
+```php
 if(!captcha_check($captcha)){
  //验证失败
 };

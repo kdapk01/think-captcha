@@ -17,29 +17,30 @@ use think\Response;
  * @param string $config
  * @return \think\Response
  */
-function captcha($config = null): Response
+function captcha(?string $config = null): Response
 {
     return Captcha::create($config);
 }
 
 /**
- * @param $config
+ * @param string $config
  * @return string
  */
-function captcha_src($config = null): string
+function captcha_src(?string $config = null): string
 {
     return Route::buildUrl('/captcha' . ($config ? "/{$config}" : ''));
 }
 
 /**
- * @param $id
+ * @param string $id
+ * @param string $domid
  * @return string
  */
-function captcha_img($id = '', $domid = ''): string
+function captcha_img(?string $id = '', ?string $domid = ''): string
 {
     $src = captcha_src($id);
-  
-    $domid = empty($domid) ? $domid : "id='" . $domid . "'";
+
+    $domid = empty($domid) ? $domid : "id='$domid'";
 
     return "<img src='{$src}' alt='captcha' " . $domid . " onclick='this.src=\"{$src}?\"+Math.random();' />";
 }
@@ -48,7 +49,7 @@ function captcha_img($id = '', $domid = ''): string
  * @param string $value
  * @return bool
  */
-function captcha_check($value)
+function captcha_check(string $value)
 {
     return Captcha::check($value);
 }
